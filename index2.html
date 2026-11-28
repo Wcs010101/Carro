@@ -1,0 +1,109 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Histórico do Carro</title>
+<style>
+:root{--bg:#f5f6f8;--c:#fff;--t:#1d2330;--m:#6b7280;--b:#e2e5ea;--a:#2563eb;--r:#dc2626;--y:#d97706;--g:#16a34a}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--c:#1b1f29;--t:#e8eaf0;--m:#9aa3b2;--b:#2c3240;--a:#60a5fa}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,Arial,sans-serif;background:var(--bg);color:var(--t)}
+.w{max-width:1100px;margin:auto;padding:14px}h1{font-size:20px;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--c);border:1px solid var(--b);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}button.p{background:var(--a);border-color:var(--a);color:#fff}button.x{padding:2px 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:10px}.card small{color:var(--m)}.card b{display:block;font-size:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.tabs button{border-radius:8px 8px 0 0}.tabs .on{background:var(--a);color:#fff;border-color:var(--a)}
+.tw{overflow-x:auto;background:var(--c);border:1px solid var(--b);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:8px;border-bottom:1px solid var(--b);text-align:left;white-space:nowrap}
+td.s{white-space:normal;min-width:180px}th{font-size:12px;color:var(--m);text-transform:uppercase}.n{text-align:right}
+.bd{padding:2px 8px;border-radius:99px;font-size:12px;color:#fff}.r{background:var(--r)}.y{background:var(--y)}.g{background:var(--g)}
+dialog{border:1px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);width:min(520px,95vw)}
+dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog input,dialog textarea{width:100%}
+.row{display:flex;gap:8px}.row>*{flex:1}a{color:var(--a);cursor:pointer}.m{color:var(--m)}
+</style></head><body><div id="lg" class="w" hidden style="max-width:360px"><h1>🚗 Histórico do Carro</h1><p class="m">Entre com seu e-mail e senha.</p><div class="f" style="grid-template-columns:1fr"><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Senha (mín. 6)" autocomplete="current-password"><button class="p" id="bl">Entrar</button><button id="bc">Criar conta (1ª vez)</button></div><p id="lm" style="color:var(--r)"></p></div><div class="w" id="app" hidden>
+<div class="top"><h1>🚗 Histórico do Carro</h1><div class="row" style="flex:0 0 auto;flex-wrap:wrap">
+<label class="m">KM atual <input id="kmA" type="number" style="width:110px"></label>
+<button class="p" onclick="openF()">+ Novo serviço</button><button onclick="out()">Sair</button></div></div>
+<div class="cards" id="cards"></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Histórico</button><button id="t2" onclick="tab(2)">Próximas</button><button id="t3" onclick="tab(3)">Custos</button><button id="t4" onclick="tab(4)">Configurações</button></div>
+<div id="v1"><div class="f" style="margin-top:10px"><input id="q" placeholder="Buscar serviço..."><select id="fl"></select><select id="fc"></select><label class="m">De <input id="d1" type="date"></label><label class="m">Até <input id="d2" type="date"></label></div>
+<div class="tw"><table><thead><tr><th>Data</th><th>Serviço</th><th>KM</th><th>Local</th><th class="n">Peças</th><th class="n">M.O.</th><th class="n">Total</th><th>Próx.</th><th>Notas</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div id="v2" hidden><p class="m">Calculado a partir do último serviço de cada tipo e dos intervalos definidos em Configurações.</p><div class="tw"><table><thead><tr><th>Tipo</th><th>Último serviço</th><th>KM feito</th><th>Próx. KM</th><th>Próx. data</th><th>Situação</th></tr></thead><tbody id="tp"></tbody></table></div></div>
+<div id="v3" hidden><div class="cards" id="rs" style="margin-top:10px"></div><p class="m">Estimativas: depreciação composta ao ano e IPVA sobre o valor depreciado, conforme os percentuais em Configurações.</p></div><div id="v4" hidden></div></div>
+<dialog id="dg"><form method="dialog" onsubmit="return false"><h3 id="dt" style="margin:0"></h3>
+<div class="row"><div><label>Data</label><input id="fd" type="date"></div><div><label>KM</label><input id="fk" type="number"></div></div>
+<label>Serviço</label><input id="fs"><label>Oficina / Local</label><input id="fo" list="lc">
+<div class="row"><div><label>Peças (R$)</label><input id="fp" type="number" step="0.01"></div><div><label>Mão de obra (R$)</label><input id="fm" type="number" step="0.01"></div></div>
+<label>Próxima troca (KM ou texto, ex: 2 anos)</label><input id="fx"><label>Observações</label><textarea id="fn" rows="2"></textarea>
+<label>Notas fiscais (imagem ou PDF)</label><input id="ff" type="file" multiple accept="image/*,application/pdf"><div id="fa"></div>
+<div class="row" style="margin-top:12px"><button onclick="dg.close()">Cancelar</button><button class="p" onclick="saveF()">Salvar</button></div></form></dialog><datalist id="lc"></datalist>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,getDoc,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* === COLE AQUI o firebaseConfig do seu projeto (Configurações do projeto > Seus apps > Web) === */
+const FB={apiKey:"AIzaSyAUbT0JAs8BBuu0DA95Pf8NU30EoeSAnP0",authDomain:"controle-do-carro-1fb48.firebaseapp.com",projectId:"controle-do-carro-1fb48",appId:"1:1058222036215:web:216b64a0a09b2e1d70eff2"};
+const SEED=/*DATA*/[];
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),nk=v=>Math.round(v).toLocaleString('pt-BR');
+const fd=d=>d?d.split('-').reverse().join('/'):'—',iso=d=>d.toISOString().slice(0,10);
+const CATS=[['Óleo de caixa',/oleo de caixa/,60000,0],['Óleo do motor',/oleo/,8000,12],['Pastilhas / Discos',/pastilh|disco|sapata/,25000,0],['Velas',/vela/,80000,0],['Bicos / TBI',/bico/,80000,0],['Embreagem',/embreagem/,60000,0],['Pneus',/pneu/,60000,0],['Alinhamento / Balanceamento',/alin|balanc|cambag/,10000,0],['Arrefecimento',/arrefec|bomba|liq/,40000,24],['Correias',/correia/,40000,0],['Filtros',/filtro/,10000,0],['Fluido de freio',/fluido/,0,24],['Suspensão / Homocinética',/homocin|tulipa|amortec|articula|cubo/,0,0],['Ar condicionado',/ar cond/,0,12],['Bateria',/bateria/,0,36]];
+const cat=s=>{s=(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const c of CATS)if(c[1].test(s))return c[0];return'Outros'};
+const DEF={compra:52409,dc:'2023-04-26',kmc:50000,dep:15,ipva:4};
+let U,db,R=[],C={...DEF,iv:{}},seeded=0,cur=null,fatt=[],gone=[];
+const P=()=>`users/${U.uid}/`,ivOf=c=>({km:CATS.find(x=>x[0]===c)[2],m:CATS.find(x=>x[0]===c)[3],...(C.iv[c]||{})});
+const sorted=a=>[...a].sort((x,y)=>(y.d||'').localeCompare(x.d||'')||(y.km||0)-(x.km||0));
+if(!FB.apiKey||FB.apiKey==='COLE_AQUI'){$('lg').hidden=false;$('lm').textContent='⚠ Configure o Firebase no início do script (const FB).'}
+else{const app=initializeApp(FB),au=getAuth(app);db=getFirestore(app);
+ const lg=f=>async()=>{try{await f(au,$('em').value,$('pw').value)}catch(x){$('lm').textContent=x.message}};
+ $('bl').onclick=lg(signInWithEmailAndPassword);$('bc').onclick=lg(createUserWithEmailAndPassword);window.out=()=>signOut(au);
+ onAuthStateChanged(au,u=>{U=u;$('lg').hidden=!!u;$('app').hidden=!u;if(u)start()})}
+function start(){
+ onSnapshot(collection(db,P()+'records'),async s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));
+  if(!s.size&&!s.metadata.fromCache&&!seeded){seeded=1;const b=writeBatch(db);SEED.forEach(r=>b.set(doc(db,P()+'records','r'+String(r.id).padStart(3,'0')),{...r,id:undefined,att:[]}));await b.commit()}render()});
+ onSnapshot(doc(db,P()+'config/main'),s=>{C={...DEF,...(s.data()||{})};C.iv=(s.data()||{}).iv||{};cfgUI();render()})}
+function fill(sel,vals,all){const v=sel.value;sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option>${e(x)}</option>`).join('');sel.value=vals.includes(v)?v:''}
+function render(){const ls=[...new Set(R.map(r=>(r.l||'').trim()).filter(Boolean))].sort();
+ fill($('fl'),ls,'Todas as oficinas');fill($('fc'),[...new Set(R.map(r=>cat(r.s)))].sort(),'Todos os tipos');
+ $('lc').innerHTML=ls.map(x=>`<option>${e(x)}</option>`).join('');
+ if(!$('kmA').value)$('kmA').value=localStorage.getItem('kmA')||Math.max(0,...R.map(r=>r.km||0));
+ const q=$('q').value.toLowerCase(),l=$('fl').value,c=$('fc').value,a=$('d1').value,b=$('d2').value;
+ const L=sorted(R).filter(r=>(!q||(r.s+' '+(r.n||'')).toLowerCase().includes(q))&&(!l||(r.l||'').trim()===l)&&(!c||cat(r.s)===c)&&(!a||(r.d&&r.d>=a))&&(!b||(r.d&&r.d<=b)));
+ const Pc=L.reduce((s,r)=>s+(r.p||0),0),M=L.reduce((s,r)=>s+(r.m||0),0);
+ $('cards').innerHTML=[['Registros',L.length],['Peças',brl(Pc)],['Mão de obra',brl(M)],['Total gasto',brl(Pc+M)]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+ $('tb').innerHTML=L.map(r=>`<tr><td>${fd(r.d)}</td><td class="s">${e(r.s)}<br><small class="m">${cat(r.s)}</small></td><td>${r.km?nk(r.km):'—'}</td><td>${e(r.l)}</td><td class="n">${r.p?brl(r.p):'—'}</td><td class="n">${r.m?brl(r.m):'—'}</td><td class="n">${(r.p||r.m)?brl((r.p||0)+(r.m||0)):'—'}</td><td>${typeof r.x==='number'?nk(r.x):e(r.x)}</td><td>${(r.att||[]).map(f=>`<a onclick="view('${f.id}')" title="${e(f.name)}">📎</a>`).join(' ')}${r.n?` <span title="${e(r.n)}">📝</span>`:''}</td><td><button class="x" onclick="openF('${r.id}')">✏️</button> <button class="x" onclick="del('${r.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan="10" class="m">Nenhum registro.</td></tr>';
+ prox();resumo()}
+function prox(){const km=+$('kmA').value||0,G={},hj=new Date();
+ sorted(R).forEach(r=>{const c=cat(r.s);if(c!=='Outros'&&r.km&&(!G[c]||r.km>G[c].km))G[c]=r});
+ const rows=Object.entries(G).map(([c,r])=>{const v=ivOf(c);let nk_=v.km?r.km+v.km:(typeof r.x==='number'?r.x:null),nd=null;
+  if(v.m&&r.d){nd=new Date(r.d+'T12:00');nd.setMonth(nd.getMonth()+v.m)}return{c,r,nk_,nd,t:typeof r.x==='string'?r.x:''}}).filter(x=>x.nk_!==null||x.nd||x.t).sort((a,b)=>(a.nk_??1e9)-(b.nk_??1e9));
+ $('tp').innerHTML=rows.map(({c,r,nk_,nd,t})=>{const dk=nk_===null?null:nk_-km,dd=nd?Math.round((nd-hj)/864e5):null;
+  const bad=(dk!==null&&dk<0)||(dd!==null&&dd<0),warn=(dk!==null&&dk<1000)||(dd!==null&&dd<30),cl=bad?'r':warn?'y':'g';
+  const tx=[dk===null?null:dk<0?`${nk(-dk)} km vencidos`:`faltam ${nk(dk)} km`,dd===null?null:dd<0?`${-dd} dias vencidos`:`faltam ${dd} dias`].filter(Boolean).join(' · ')||t;
+  return`<tr><td>${c}</td><td>${e(r.s)}<br><small class="m">${fd(r.d)}</small></td><td>${nk(r.km)}</td><td>${nk_===null?'—':nk(nk_)}</td><td>${nd?fd(iso(nd)):'—'}</td><td><span class="bd ${cl}">${tx}</span></td></tr>`}).join('')}
+function resumo(){const hj=new Date(),a=Math.max(0,(hj-new Date(C.dc+'T12:00'))/(365.25*864e5)),d=C.dep/100,val=C.compra*Math.pow(1-d,a),dp=C.compra-val;
+ const man=R.reduce((s,r)=>s+(r.p||0)+(r.m||0),0);let ip=0;for(let i=0;i<Math.ceil(a);i++)ip+=C.compra*Math.pow(1-d,i)*C.ipva/100;
+ const tot=dp+man+ip,kr=(+$('kmA').value||0)-C.kmc;
+ $('rs').innerHTML=[['Valor estimado hoje',brl(val),`${a.toFixed(1)} anos de uso`],['Depreciação acumulada',brl(dp),`${C.dep}% ao ano`],['Manutenção (histórico)',brl(man),''],['IPVA acumulado (est.)',brl(ip),`${C.ipva}% ao ano · ${brl(val*C.ipva/100)} no ano atual`],['Custo total de ter o carro',brl(tot),'depreciação + manutenção + IPVA'],['Custo por km',kr>0?brl(tot/kr):'—',`${nk(Math.max(kr,0))} km rodados`],['Custo por mês',a>0?brl(tot/(a*12)):'—','']].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}
+function cfgUI(){const i=(k,v,t='number')=>`<input data-k="${k}" type="${t}" step="any" value="${v}">`;
+ $('v4').innerHTML=`<h3>Intervalos de manutenção</h3><p class="m">Troca a cada X km e/ou X meses (0 = não usar). A aba "Próximas" calcula a partir do último serviço de cada tipo.</p><div class="tw"><table style="min-width:420px"><thead><tr><th>Tipo</th><th>A cada (km)</th><th>A cada (meses)</th></tr></thead><tbody>${CATS.map(c=>{const v=ivOf(c[0]);return`<tr><td>${c[0]}</td><td>${i('iv|'+c[0]+'|km',v.km)}</td><td>${i('iv|'+c[0]+'|m',v.m)}</td></tr>`}).join('')}</tbody></table></div>
+ <h3>Veículo, depreciação e IPVA</h3><div class="f"><label class="m">Valor de compra / Fipe (R$)${i('compra',C.compra)}</label><label class="m">Data da compra${i('dc',C.dc,'date')}</label><label class="m">KM na compra${i('kmc',C.kmc)}</label><label class="m">Depreciação (% ao ano)${i('dep',C.dep)}</label><label class="m">IPVA (% ao ano)${i('ipva',C.ipva)}</label></div>`}
+$('v4').onchange=async ev=>{const t=ev.target,k=t.dataset.k;if(!k)return;const v=t.type==='date'?t.value:+t.value||0,[a,b,c]=k.split('|');
+ await setDoc(doc(db,P()+'config/main'),a==='iv'?{iv:{[b]:{[c]:v}}}:{[a]:v},{merge:true})};
+window.tab=n=>{for(let i=1;i<=4;i++){$('v'+i).hidden=i!=n;$('t'+i).className=i==n?'on':''}};
+window.openF=id=>{cur=id||null;gone=[];const r=R.find(x=>x.id===id)||{};fatt=[...(r.att||[])];$('dt').textContent=id?'Editar serviço':'Novo serviço';
+ $('fd').value=r.d??iso(new Date());$('fk').value=r.km??'';$('fs').value=r.s||'';$('fo').value=r.l||'';$('fp').value=r.p??'';$('fm').value=r.m??'';$('fx').value=r.x??'';$('fn').value=r.n||'';$('ff').value='';atl();$('dg').showModal()};
+function atl(){$('fa').innerHTML=fatt.filter(f=>!gone.includes(f.id)).map(f=>`<div>📎 <a onclick="view('${f.id}')">${e(f.name)}</a> <button class="x" onclick="rm('${f.id}')">✕</button></div>`).join('')}
+window.rm=id=>{gone.push(id);atl()};
+window.view=async id=>{const w=open('','_blank'),d=(await getDoc(doc(db,P()+'files',id))).data();w.location=URL.createObjectURL(await(await fetch(d.data)).blob())};
+const rd=b=>new Promise(o=>{const f=new FileReader();f.onload=()=>o(f.result);f.readAsDataURL(b)});
+const img=f=>new Promise(o=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);o(c.toDataURL('image/jpeg',.7))};i.src=URL.createObjectURL(f)});
+const prep=async f=>{const d=f.type.startsWith('image/')?await img(f):await rd(f);if(d.length>900000)throw Error(f.name+' é grande demais (máx. ~650 KB). Comprima o PDF ou envie como foto.');return d};
+window.saveF=async()=>{const s=$('fs').value.trim();if(!s)return alert('Informe o serviço');
+ try{const nv=v=>v===''?null:+v,x=$('fx').value.trim(),id=cur||doc(collection(db,P()+'records')).id,att=fatt.filter(f=>!gone.includes(f.id));
+  for(const f of $('ff').files){const fid=doc(collection(db,P()+'files')).id;await setDoc(doc(db,P()+'files',fid),{rid:id,name:f.name,type:f.type,data:await prep(f)});att.push({id:fid,name:f.name})}
+  for(const g of gone)await deleteDoc(doc(db,P()+'files',g));
+  await setDoc(doc(db,P()+'records',id),{d:$('fd').value,s,km:nv($('fk').value),l:$('fo').value.trim(),p:nv($('fp').value),m:nv($('fm').value),x:x===''?null:(isNaN(+x)?x:+x),n:$('fn').value.trim(),att});
+  $('dg').close()}catch(err){alert(err.message)}};
+window.del=async id=>{if(!confirm('Excluir este registro e seus anexos?'))return;for(const f of R.find(r=>r.id===id).att||[])await deleteDoc(doc(db,P()+'files',f.id));await deleteDoc(doc(db,P()+'records',id))};
+['q','fl','fc','d1','d2'].forEach(i=>$(i).oninput=render);$('kmA').oninput=()=>{localStorage.setItem('kmA',$('kmA').value);prox();resumo()};
+</script>
+</body></html>
