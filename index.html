@@ -38,7 +38,7 @@ dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog i
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,getDoc,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,getDoc,getDocs,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 /* === COLE AQUI o firebaseConfig do seu projeto (Configurações do projeto > Seus apps > Web) === */
 const FB={apiKey:"AIzaSyAUbT0JAs8BBuu0DA95Pf8NU30EoeSAnP0",authDomain:"controle-do-carro-1fb48.firebaseapp.com",projectId:"controle-do-carro-1fb48",appId:"1:1058222036215:web:216b64a0a09b2e1d70eff2"};
 const SEED=/*DATA*/[];
@@ -55,11 +55,13 @@ if(!FB.apiKey||FB.apiKey==='COLE_AQUI'){$('lg').hidden=false;$('lm').textContent
 else{const app=initializeApp(FB),au=getAuth(app);db=getFirestore(app);
  const lg=f=>async()=>{try{await f(au,$('em').value,$('pw').value)}catch(x){$('lm').textContent=x.message}};
  $('bl').onclick=lg(signInWithEmailAndPassword);$('bc').onclick=lg(createUserWithEmailAndPassword);window.out=()=>signOut(au);
- onAuthStateChanged(au,u=>{U=u;$('lg').hidden=!!u;$('app').hidden=!u;if(u)start()})}
-function start(){
- onSnapshot(collection(db,P()+'records'),async s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));
-  if(!s.size&&!s.metadata.fromCache&&!seeded){seeded=1;const b=writeBatch(db);SEED.forEach(r=>{const{id,...o}=r;b.set(doc(db,P()+'records','r'+String(id).padStart(3,'0')),{...o,att:[]})});try{await b.commit()}catch(x){alert('Erro ao importar: '+x.message)}}render()},x=>alert('Erro ao ler o banco: '+x.message));
- onSnapshot(doc(db,P()+'config/main'),s=>{C={...DEF,...(s.data()||{})};C.iv=(s.data()||{}).iv||{};cfgUI();render()},x=>alert('Erro ao ler configurações: '+x.message))}
+ onAuthStateChanged(au,u=>{U=u;$('lg').hidden=!!u;$('app').hidden=!u;if(u)start();else{un.forEach(f=>f());un=[];R=[]}})}
+let un=[];
+async function seed(){const b=writeBatch(db);SEED.forEach(r=>{const{id,...o}=r;b.set(doc(db,P()+'records','r'+String(id).padStart(3,'0')),{...o,att:[]})});await b.commit()}
+async function start(){un.forEach(f=>f());un=[];
+ try{const s=await getDocs(collection(db,P()+'records'));if(s.empty)await seed()}catch(x){alert('Erro ao importar a planilha: '+x.message)}
+ un.push(onSnapshot(collection(db,P()+'records'),s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));render()},x=>alert('Erro ao ler o banco: '+x.message)));
+ un.push(onSnapshot(doc(db,P()+'config/main'),s=>{C={...DEF,...(s.data()||{})};C.iv=(s.data()||{}).iv||{};cfgUI();render()},x=>alert('Erro ao ler configurações: '+x.message)))}
 function fill(sel,vals,all){const v=sel.value;sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option>${e(x)}</option>`).join('');sel.value=vals.includes(v)?v:''}
 function render(){const ls=[...new Set(R.map(r=>(r.l||'').trim()).filter(Boolean))].sort();
  fill($('fl'),ls,'Todas as oficinas');fill($('fc'),[...new Set(R.map(r=>cat(r.s)))].sort(),'Todos os tipos');
