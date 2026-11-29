@@ -58,8 +58,8 @@ else{const app=initializeApp(FB),au=getAuth(app);db=getFirestore(app);
  onAuthStateChanged(au,u=>{U=u;$('lg').hidden=!!u;$('app').hidden=!u;if(u)start()})}
 function start(){
  onSnapshot(collection(db,P()+'records'),async s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));
-  if(!s.size&&!s.metadata.fromCache&&!seeded){seeded=1;const b=writeBatch(db);SEED.forEach(r=>b.set(doc(db,P()+'records','r'+String(r.id).padStart(3,'0')),{...r,id:undefined,att:[]}));await b.commit()}render()});
- onSnapshot(doc(db,P()+'config/main'),s=>{C={...DEF,...(s.data()||{})};C.iv=(s.data()||{}).iv||{};cfgUI();render()})}
+  if(!s.size&&!s.metadata.fromCache&&!seeded){seeded=1;const b=writeBatch(db);SEED.forEach(r=>{const{id,...o}=r;b.set(doc(db,P()+'records','r'+String(id).padStart(3,'0')),{...o,att:[]})});try{await b.commit()}catch(x){alert('Erro ao importar: '+x.message)}}render()},x=>alert('Erro ao ler o banco: '+x.message));
+ onSnapshot(doc(db,P()+'config/main'),s=>{C={...DEF,...(s.data()||{})};C.iv=(s.data()||{}).iv||{};cfgUI();render()},x=>alert('Erro ao ler configurações: '+x.message))}
 function fill(sel,vals,all){const v=sel.value;sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option>${e(x)}</option>`).join('');sel.value=vals.includes(v)?v:''}
 function render(){const ls=[...new Set(R.map(r=>(r.l||'').trim()).filter(Boolean))].sort();
  fill($('fl'),ls,'Todas as oficinas');fill($('fc'),[...new Set(R.map(r=>cat(r.s)))].sort(),'Todos os tipos');
