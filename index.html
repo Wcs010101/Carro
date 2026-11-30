@@ -16,7 +16,7 @@ table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:8px;bord
 td.s{white-space:normal;min-width:180px}th{font-size:12px;color:var(--m);text-transform:uppercase}.n{text-align:right}
 .bd{padding:2px 8px;border-radius:99px;font-size:12px;color:#fff}.r{background:var(--r)}.y{background:var(--y)}.g{background:var(--g)}
 dialog{border:1px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);width:min(520px,95vw)}
-dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog input,dialog textarea{width:100%}
+dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog input,dialog textarea,dialog select{width:100%}
 .row{display:flex;gap:8px}.row>*{flex:1}a{color:var(--a);cursor:pointer}.m{color:var(--m)}
 .pc{background:var(--c);border:1px solid var(--b);border-left:6px solid var(--k);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .pc.hot{background:color-mix(in srgb,var(--k) 13%,var(--c));box-shadow:0 0 0 2px var(--k)}.pc.late{animation:pl 1.3s infinite}
@@ -25,7 +25,7 @@ dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog i
 .bar{height:9px;background:var(--b);border-radius:99px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--k);border-radius:99px}
 .pl{display:flex;flex-direction:column;gap:3px;font-size:13px}.sm{padding:10px;border-radius:10px;margin-bottom:10px;background:var(--c);border:1px solid var(--b);font-weight:600}
 </style></head><body><div id="lg" class="w" hidden style="max-width:360px"><h1>🚗 Histórico do Carro</h1><p class="m">Entre com seu e-mail e senha.</p><div class="f" style="grid-template-columns:1fr"><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Senha (mín. 6)" autocomplete="current-password"><button class="p" id="bl">Entrar</button><button id="bc">Criar conta (1ª vez)</button></div><p id="lm" style="color:var(--r)"></p></div><div class="w" id="app" hidden>
-<div class="top"><h1>🚗 Histórico do Carro <small class="m" style="font-size:11px">v5</small></h1><div class="row" style="flex:0 0 auto;flex-wrap:wrap">
+<div class="top"><h1>🚗 Histórico do Carro <small class="m" style="font-size:11px">v6</small></h1><div class="row" style="flex:0 0 auto;flex-wrap:wrap">
 <label class="m">KM atual <input id="kmA" type="number" style="width:110px"></label>
 <button class="p" onclick="openF()">+ Novo serviço</button><button onclick="out()">Sair</button></div></div>
 <div class="cards" id="cards"></div>
@@ -35,7 +35,7 @@ dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog i
 <div id="v2" hidden><p class="m">Do mais urgente para o menos urgente, a partir do último serviço de cada tipo e dos intervalos definidos em Configurações.</p><div id="tp"></div></div><div id="v3" hidden><div class="cards" id="rs" style="margin-top:10px"></div><p class="m">Estimativas: depreciação composta ao ano e IPVA sobre o valor depreciado, conforme os percentuais em Configurações.</p></div><div id="v4" hidden></div></div>
 <dialog id="dg"><form method="dialog" onsubmit="return false"><h3 id="dt" style="margin:0"></h3>
 <div class="row"><div><label>Data</label><input id="fd" type="date"></div><div><label>KM</label><input id="fk" type="number"></div></div>
-<label>Serviço</label><input id="fs"><label>Oficina / Local</label><input id="fo" list="lc">
+<label>Serviço</label><input id="fs"><label>Tipo de manutenção (define o intervalo e o alerta)</label><select id="ft"></select><label>Oficina / Local</label><input id="fo" list="lc">
 <div class="row"><div><label>Peças (R$)</label><input id="fp" type="number" step="0.01"></div><div><label>Mão de obra (R$)</label><input id="fm" type="number" step="0.01"></div></div>
 <label>Próxima troca (KM ou texto, ex: 2 anos)</label><input id="fx"><label>Observações</label><textarea id="fn" rows="2"></textarea>
 <label>Notas fiscais (imagem ou PDF)</label><input id="ff" type="file" multiple accept="image/*,application/pdf"><div id="fa"></div>
@@ -50,7 +50,8 @@ const SEED=[];
 const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),nk=v=>Math.round(v).toLocaleString('pt-BR');
 const fd=d=>d?d.split('-').reverse().join('/'):'—',iso=d=>d.toISOString().slice(0,10);
-const CATS=[['Óleo de caixa',/oleo de caixa/,60000,0],['Óleo do motor',/oleo/,8000,12],['Pastilhas / Discos',/pastilh|disco|sapata/,25000,0],['Velas',/vela/,80000,0],['Bicos / TBI',/bico/,80000,0],['Embreagem',/embreagem/,60000,0],['Pneus',/pneu/,60000,0],['Alinhamento / Balanceamento',/alin|balanc|cambag/,10000,0],['Arrefecimento',/arrefec|bomba|liq/,40000,24],['Correias',/correia/,40000,0],['Filtros',/filtro/,10000,0],['Fluido de freio',/fluido/,0,24],['Suspensão / Homocinética',/homocin|tulipa|amortec|articula|cubo/,0,0],['Ar condicionado',/ar cond/,0,12],['Bateria',/bateria/,0,36]];
+const CATS=[['Óleo de caixa',/oleo de caixa/,60000,0],['Limpeza do sistema de arrefecimento',/limpeza.*(sistema|arrefec|radiador)|flush|desincrust/,0,24],['Bomba d\'água',/bomba.{0,6}agua/,0,36],['Válvula termostática',/termostat/,0,0],['Líquido de arrefecimento',/arrefec|radiador|aditivo/,40000,24],['Óleo do motor',/oleo/,8000,12],['Pastilhas / Discos',/pastilh|disco|sapata/,25000,0],['Velas',/vela/,80000,0],['Bicos / TBI',/bico/,80000,0],['Embreagem',/embreagem/,60000,0],['Pneus',/pneu/,60000,0],['Alinhamento / Balanceamento',/alin|balanc|cambag/,10000,0],['Correias',/correia/,40000,0],['Filtros',/filtro/,10000,0],['Fluido de freio',/fluido/,0,24],['Suspensão / Homocinética',/homocin|tulipa|amortec|articula|cubo/,0,0],['Ar condicionado',/ar cond/,0,12],['Bateria',/bateria/,0,36]];
+const catR=r=>r.cat||cat(r.s);
 const cat=s=>{s=(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const c of CATS)if(c[1].test(s))return c[0];return'Outros'};
 const DEF={compra:52409,dc:'2023-04-26',kmc:50000,dep:15,ipva:4};
 let U,db,R=[],C={...DEF,iv:{}},seeded=0,cur=null,fatt=[],gone=[];
@@ -70,19 +71,19 @@ async function start(){un.forEach(f=>f());un=[];
  un.push(onSnapshot(doc(db,P()+'config/main'),s=>{C={...DEF,...(s.data()||{})};C.iv=(s.data()||{}).iv||{};cfgUI();render()},x=>alert('Erro ao ler configurações: '+x.message)))}
 function fill(sel,vals,all){const v=sel.value;sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option>${e(x)}</option>`).join('');sel.value=vals.includes(v)?v:''}
 function render(){const ls=[...new Set(R.map(r=>(r.l||'').trim()).filter(Boolean))].sort();
- fill($('fl'),ls,'Todas as oficinas');fill($('fc'),[...new Set(R.map(r=>cat(r.s)))].sort(),'Todos os tipos');
+ fill($('fl'),ls,'Todas as oficinas');fill($('fc'),[...new Set(R.map(r=>catR(r)))].sort(),'Todos os tipos');
  $('lc').innerHTML=ls.map(x=>`<option>${e(x)}</option>`).join('');
  if(!$('kmA').value)$('kmA').value=localStorage.getItem('kmA')||Math.max(0,...R.map(r=>r.km||0));
  const q=$('q').value.toLowerCase(),l=$('fl').value,c=$('fc').value,a=$('d1').value,b=$('d2').value;
- const L=sorted(R).filter(r=>(!q||(r.s+' '+(r.n||'')).toLowerCase().includes(q))&&(!l||(r.l||'').trim()===l)&&(!c||cat(r.s)===c)&&(!a||(r.d&&r.d>=a))&&(!b||(r.d&&r.d<=b)));
+ const L=sorted(R).filter(r=>(!q||(r.s+' '+(r.n||'')).toLowerCase().includes(q))&&(!l||(r.l||'').trim()===l)&&(!c||catR(r)===c)&&(!a||(r.d&&r.d>=a))&&(!b||(r.d&&r.d<=b)));
  const Pc=L.reduce((s,r)=>s+(r.p||0),0),M=L.reduce((s,r)=>s+(r.m||0),0);
  $('cards').innerHTML=[['Registros',L.length],['Peças',brl(Pc)],['Mão de obra',brl(M)],['Total gasto',brl(Pc+M)]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
- $('tb').innerHTML=L.map(r=>`<tr><td>${fd(r.d)}</td><td class="s">${e(r.s)}<br><small class="m">${cat(r.s)}</small></td><td>${r.km?nk(r.km):'—'}</td><td>${e(r.l)}</td><td class="n">${r.p?brl(r.p):'—'}</td><td class="n">${r.m?brl(r.m):'—'}</td><td class="n">${(r.p||r.m)?brl((r.p||0)+(r.m||0)):'—'}</td><td>${typeof r.x==='number'?nk(r.x):e(r.x)}</td><td>${(r.att||[]).map(f=>`<a onclick="view('${f.id}')" title="${e(f.name)}">📎</a>`).join(' ')}${r.n?` <span title="${e(r.n)}">📝</span>`:''}</td><td><button class="x" onclick="openF('${r.id}')">✏️</button> <button class="x" onclick="del('${r.id}')">🗑</button></td></tr>`).join('')||`<tr><td colspan="10" class="m">Nenhum registro. ${R.length||!SEED.length?'':'<button class="p" onclick="imp()">Importar planilha agora</button>'}</td></tr>`;
+ $('tb').innerHTML=L.map(r=>`<tr><td>${fd(r.d)}</td><td class="s">${e(r.s)}<br><small class="m">${catR(r)}</small></td><td>${r.km?nk(r.km):'—'}</td><td>${e(r.l)}</td><td class="n">${r.p?brl(r.p):'—'}</td><td class="n">${r.m?brl(r.m):'—'}</td><td class="n">${(r.p||r.m)?brl((r.p||0)+(r.m||0)):'—'}</td><td>${typeof r.x==='number'?nk(r.x):e(r.x)}</td><td>${(r.att||[]).map(f=>`<a onclick="view('${f.id}')" title="${e(f.name)}">📎</a>`).join(' ')}${r.n?` <span title="${e(r.n)}">📝</span>`:''}</td><td><button class="x" onclick="openF('${r.id}')">✏️</button> <button class="x" onclick="del('${r.id}')">🗑</button></td></tr>`).join('')||`<tr><td colspan="10" class="m">Nenhum registro. ${R.length||!SEED.length?'':'<button class="p" onclick="imp()">Importar planilha agora</button>'}</td></tr>`;
  prox();resumo()}
 const hum=d=>{const a=Math.abs(Math.round(d));if(a<31)return a+(a==1?' dia':' dias');let m=Math.floor(a/30.44),r=Math.round(a-m*30.44);if(r>=30){m++;r=0}const y=Math.floor(m/12),mm=m%12;return[y?y+(y>1?' anos':' ano'):'',mm?mm+(mm>1?' meses':' mês'):'',(!y&&r>0)?r+(r>1?' dias':' dia'):''].filter(Boolean).join(' e ')};
 const col=p=>`hsl(${Math.round(120*(1-Math.min(1,Math.max(0,(p-.5)/.5))))} 72% 42%)`;
 function prox(){const km=+$('kmA').value||0,G={},hj=new Date(),it=[],sem=[];
- sorted(R).forEach(r=>{const c=cat(r.s);if(c!=='Outros'&&r.km&&(!G[c]||r.km>G[c].km))G[c]=r});
+ sorted(R).forEach(r=>{const c=catR(r);if(c!=='Outros'&&r.km&&(!G[c]||r.km>G[c].km))G[c]=r});
  Object.entries(G).forEach(([c,r])=>{const v=ivOf(c),D=[];
   const nkm=v.km?r.km+v.km:(typeof r.x==='number'&&r.x>r.km?r.x:null);
   if(nkm!==null){const dk=nkm-km;D.push({p:Math.max(0,(km-r.km)/(nkm-r.km)),ic:'🛣',t:dk<0?`vencida há ${nk(-dk)} km`:`faltam ${nk(dk)} km`,s:`próxima aos ${nk(nkm)} km`})}
@@ -106,7 +107,7 @@ $('v4').onchange=async ev=>{const t=ev.target,k=t.dataset.k;if(!k)return;const v
  await setDoc(doc(db,P()+'config/main'),a==='iv'?{iv:{[b]:{[c]:v}}}:{[a]:v},{merge:true})};
 window.tab=n=>{for(let i=1;i<=4;i++){$('v'+i).hidden=i!=n;$('t'+i).className=i==n?'on':''}};
 window.openF=id=>{cur=id||null;gone=[];const r=R.find(x=>x.id===id)||{};fatt=[...(r.att||[])];$('dt').textContent=id?'Editar serviço':'Novo serviço';
- $('fd').value=r.d??iso(new Date());$('fk').value=r.km??'';$('fs').value=r.s||'';$('fo').value=r.l||'';$('fp').value=r.p??'';$('fm').value=r.m??'';$('fx').value=r.x??'';$('fn').value=r.n||'';$('ff').value='';atl();$('dg').showModal()};
+ $('fd').value=r.d??iso(new Date());$('fk').value=r.km??'';$('fs').value=r.s||'';$('fo').value=r.l||'';$('fp').value=r.p??'';$('fm').value=r.m??'';$('fx').value=r.x??'';$('fn').value=r.n||'';$('ff').value='';$('ft').innerHTML='<option value="">Automático (pelo nome do serviço)</option>'+[...CATS.map(c=>c[0]),'Outros'].map(x=>`<option>${e(x)}</option>`).join('');$('ft').value=r.cat||'';atl();$('dg').showModal()};
 function atl(){$('fa').innerHTML=fatt.filter(f=>!gone.includes(f.id)).map(f=>`<div>📎 <a onclick="view('${f.id}')">${e(f.name)}</a> <button class="x" onclick="rm('${f.id}')">✕</button></div>`).join('')}
 window.rm=id=>{gone.push(id);atl()};
 window.view=async id=>{const w=open('','_blank'),d=(await getDoc(doc(db,P()+'files',id))).data();w.location=URL.createObjectURL(await(await fetch(d.data)).blob())};
@@ -117,7 +118,7 @@ window.saveF=async()=>{const s=$('fs').value.trim();if(!s)return alert('Informe 
  try{const nv=v=>v===''?null:+v,x=$('fx').value.trim(),id=cur||doc(collection(db,P()+'records')).id,att=fatt.filter(f=>!gone.includes(f.id));
   for(const f of $('ff').files){const fid=doc(collection(db,P()+'files')).id;await setDoc(doc(db,P()+'files',fid),{rid:id,name:f.name,type:f.type,data:await prep(f)});att.push({id:fid,name:f.name})}
   for(const g of gone)await deleteDoc(doc(db,P()+'files',g));
-  await setDoc(doc(db,P()+'records',id),{d:$('fd').value,s,km:nv($('fk').value),l:$('fo').value.trim(),p:nv($('fp').value),m:nv($('fm').value),x:x===''?null:(isNaN(+x)?x:+x),n:$('fn').value.trim(),att});
+  await setDoc(doc(db,P()+'records',id),{d:$('fd').value,s,km:nv($('fk').value),l:$('fo').value.trim(),p:nv($('fp').value),m:nv($('fm').value),x:x===''?null:(isNaN(+x)?x:+x),n:$('fn').value.trim(),cat:$('ft').value,att});
   $('dg').close()}catch(err){alert(err.message)}};
 window.del=async id=>{if(!confirm('Excluir este registro e seus anexos?'))return;for(const f of R.find(r=>r.id===id).att||[])await deleteDoc(doc(db,P()+'files',f.id));await deleteDoc(doc(db,P()+'records',id))};
 ['q','fl','fc','d1','d2'].forEach(i=>$(i).oninput=render);$('kmA').oninput=()=>{localStorage.setItem('kmA',$('kmA').value);prox();resumo()};
