@@ -24,22 +24,25 @@ dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog i
 .ph{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.ph b{font-size:16px}.ph .bd{font-size:13px;padding:3px 10px;background:var(--k)}
 .bar{height:9px;background:var(--b);border-radius:99px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--k);border-radius:99px}
 .pl{display:flex;flex-direction:column;gap:3px;font-size:13px}.sm{padding:10px;border-radius:10px;margin-bottom:10px;background:var(--c);border:1px solid var(--b);font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs button{font-weight:700;font-size:15px;color:var(--tc);border:1px solid var(--tc);border-bottom:4px solid var(--tc);background:var(--c)}
+.tabs button.on{background:var(--tc);color:#fff;border-color:var(--tc)}#t1{--tc:#2563eb}#t2{--tc:#ea580c}#t3{--tc:#16a34a}#t4{--tc:#7c3aed}
+@media(prefers-color-scheme:dark){#t1{--tc:#60a5fa}#t2{--tc:#fb923c}#t3{--tc:#4ade80}#t4{--tc:#c084fc}.tabs button.on{color:#0b0f17}}
 </style></head><body><div id="lg" class="w" hidden style="max-width:360px"><h1>🚗 Histórico do Carro</h1><p class="m">Entre com seu e-mail e senha.</p><div class="f" style="grid-template-columns:1fr"><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Senha (mín. 6)" autocomplete="current-password"><button class="p" id="bl">Entrar</button><button id="bc">Criar conta (1ª vez)</button></div><p id="lm" style="color:var(--r)"></p></div><div class="w" id="app" hidden>
-<div class="top"><h1>🚗 Histórico do Carro <small class="m" style="font-size:11px">v6</small></h1><div class="row" style="flex:0 0 auto;flex-wrap:wrap">
+<div class="top"><h1>🚗 Histórico do Carro <small class="m" style="font-size:11px">v7</small></h1><div class="row" style="flex:0 0 auto;flex-wrap:wrap">
 <label class="m">KM atual <input id="kmA" type="number" style="width:110px"></label>
-<button class="p" onclick="openF()">+ Novo serviço</button><button onclick="out()">Sair</button></div></div>
-<div class="cards" id="cards"></div>
-<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Histórico</button><button id="t2" onclick="tab(2)">Próximas</button><button id="t3" onclick="tab(3)">Custos</button><button id="t4" onclick="tab(4)">Configurações</button></div>
-<div id="v1"><div class="f" style="margin-top:10px"><input id="q" placeholder="Buscar serviço..."><select id="fl"></select><select id="fc"></select><label class="m">De <input id="d1" type="date"></label><label class="m">Até <input id="d2" type="date"></label></div>
+<button class="p" onclick="openF()">+ Novo serviço</button><button onclick="dados()">💾 Dados</button><button onclick="out()">Sair</button></div></div>
+<div id="bk" class="sm" hidden></div><div class="cards" id="cards"></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">📋 Histórico</button><button id="t2" onclick="tab(2)">⏰ Próximas</button><button id="t3" onclick="tab(3)">💰 Custos</button><button id="t4" onclick="tab(4)">⚙️ Configurações</button></div>
+<div id="v1"><div class="f" style="margin-top:10px"><input id="q" placeholder="Buscar serviço..."><select id="fl"></select><select id="fc"></select><label class="m">De <input id="d1" type="date"></label><label class="m">Até <input id="d2" type="date"></label><button onclick="pdfH()">📄 Gerar PDF</button></div>
 <div class="tw"><table><thead><tr><th>Data</th><th>Serviço</th><th>KM</th><th>Local</th><th class="n">Peças</th><th class="n">M.O.</th><th class="n">Total</th><th>Próx.</th><th>Notas</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>
-<div id="v2" hidden><p class="m">Do mais urgente para o menos urgente, a partir do último serviço de cada tipo e dos intervalos definidos em Configurações.</p><div id="tp"></div></div><div id="v3" hidden><div class="cards" id="rs" style="margin-top:10px"></div><p class="m">Estimativas: depreciação composta ao ano e IPVA sobre o valor depreciado, conforme os percentuais em Configurações.</p></div><div id="v4" hidden></div></div>
+<div id="v2" hidden><div class="f" style="margin-top:10px"><select id="pf"><option value="0">Mostrar todas</option><option value="1">Só perto de vencer e vencidas</option><option value="2">Só vencidas</option></select><button onclick="pdfP()">📄 Gerar PDF</button></div><p class="m">Do mais urgente para o menos urgente, a partir do último serviço de cada tipo e dos intervalos definidos em Configurações.</p><div id="tp"></div></div><div id="v3" hidden><div class="cards" id="rs" style="margin-top:10px"></div><p class="m">Estimativas: depreciação composta ao ano e IPVA sobre o valor depreciado, conforme os percentuais em Configurações.</p></div><div id="v4" hidden></div></div>
 <dialog id="dg"><form method="dialog" onsubmit="return false"><h3 id="dt" style="margin:0"></h3>
 <div class="row"><div><label>Data</label><input id="fd" type="date"></div><div><label>KM</label><input id="fk" type="number"></div></div>
 <label>Serviço</label><input id="fs"><label>Tipo de manutenção (define o intervalo e o alerta)</label><select id="ft"></select><label>Oficina / Local</label><input id="fo" list="lc">
 <div class="row"><div><label>Peças (R$)</label><input id="fp" type="number" step="0.01"></div><div><label>Mão de obra (R$)</label><input id="fm" type="number" step="0.01"></div></div>
 <label>Próxima troca (KM ou texto, ex: 2 anos)</label><input id="fx"><label>Observações</label><textarea id="fn" rows="2"></textarea>
 <label>Notas fiscais (imagem ou PDF)</label><input id="ff" type="file" multiple accept="image/*,application/pdf"><div id="fa"></div>
-<div class="row" style="margin-top:12px"><button onclick="dg.close()">Cancelar</button><button class="p" onclick="saveF()">Salvar</button></div></form></dialog><datalist id="lc"></datalist>
+<div class="row" style="margin-top:12px"><button onclick="dg.close()">Cancelar</button><button class="p" onclick="saveF()">Salvar</button></div></form></dialog><dialog id="dd"><h3 style="margin:0 0 10px">💾 Dados</h3><div class="f" style="grid-template-columns:1fr"><button onclick="expX()">📊 Exportar planilha (.xlsx)</button><button onclick="backup()">💾 Backup completo (.json, com notas fiscais)</button><button onclick="document.getElementById('fimp').click()">⬆ Importar / restaurar arquivo (.json)</button></div><input id="fimp" type="file" accept=".json,application/json" hidden><p class="m" id="bkinfo"></p><button onclick="this.closest('dialog').close()">Fechar</button></dialog><datalist id="lc"></datalist>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -63,7 +66,7 @@ else{const app=initializeApp(FB),au=getAuth(app);db=getFirestore(app);
  $('bl').onclick=lg(signInWithEmailAndPassword);$('bc').onclick=lg(createUserWithEmailAndPassword);window.out=()=>signOut(au);
  onAuthStateChanged(au,u=>{U=u;$('lg').hidden=!!u;$('app').hidden=!u;if(u)start();else{un.forEach(f=>f());un=[];R=[]}})}
 window.imp=async()=>{try{await seed();alert('Importados '+SEED.length+' registros')}catch(x){alert('Erro ao importar: '+x.message)}};
-let un=[];
+let LV=[],PV={sh:[],sem:[]},un=[];
 async function seed(){const b=writeBatch(db);SEED.forEach(r=>{const{id,...o}=r;b.set(doc(db,P()+'records','r'+String(id).padStart(3,'0')),{...o,att:[]})});await b.commit()}
 async function start(){un.forEach(f=>f());un=[];
  try{const s=await getDocs(collection(db,P()+'records'));if(s.empty)await seed()}catch(x){alert('Erro ao importar a planilha: '+x.message)}
@@ -75,11 +78,11 @@ function render(){const ls=[...new Set(R.map(r=>(r.l||'').trim()).filter(Boolean
  $('lc').innerHTML=ls.map(x=>`<option>${e(x)}</option>`).join('');
  if(!$('kmA').value)$('kmA').value=localStorage.getItem('kmA')||Math.max(0,...R.map(r=>r.km||0));
  const q=$('q').value.toLowerCase(),l=$('fl').value,c=$('fc').value,a=$('d1').value,b=$('d2').value;
- const L=sorted(R).filter(r=>(!q||(r.s+' '+(r.n||'')).toLowerCase().includes(q))&&(!l||(r.l||'').trim()===l)&&(!c||catR(r)===c)&&(!a||(r.d&&r.d>=a))&&(!b||(r.d&&r.d<=b)));
- const Pc=L.reduce((s,r)=>s+(r.p||0),0),M=L.reduce((s,r)=>s+(r.m||0),0);
+ LV=[];const L=sorted(R).filter(r=>(!q||(r.s+' '+(r.n||'')).toLowerCase().includes(q))&&(!l||(r.l||'').trim()===l)&&(!c||catR(r)===c)&&(!a||(r.d&&r.d>=a))&&(!b||(r.d&&r.d<=b)));
+ LV=L;const Pc=L.reduce((s,r)=>s+(r.p||0),0),M=L.reduce((s,r)=>s+(r.m||0),0);
  $('cards').innerHTML=[['Registros',L.length],['Peças',brl(Pc)],['Mão de obra',brl(M)],['Total gasto',brl(Pc+M)]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
  $('tb').innerHTML=L.map(r=>`<tr><td>${fd(r.d)}</td><td class="s">${e(r.s)}<br><small class="m">${catR(r)}</small></td><td>${r.km?nk(r.km):'—'}</td><td>${e(r.l)}</td><td class="n">${r.p?brl(r.p):'—'}</td><td class="n">${r.m?brl(r.m):'—'}</td><td class="n">${(r.p||r.m)?brl((r.p||0)+(r.m||0)):'—'}</td><td>${typeof r.x==='number'?nk(r.x):e(r.x)}</td><td>${(r.att||[]).map(f=>`<a onclick="view('${f.id}')" title="${e(f.name)}">📎</a>`).join(' ')}${r.n?` <span title="${e(r.n)}">📝</span>`:''}</td><td><button class="x" onclick="openF('${r.id}')">✏️</button> <button class="x" onclick="del('${r.id}')">🗑</button></td></tr>`).join('')||`<tr><td colspan="10" class="m">Nenhum registro. ${R.length||!SEED.length?'':'<button class="p" onclick="imp()">Importar planilha agora</button>'}</td></tr>`;
- prox();resumo()}
+ prox();resumo();bkBanner()}
 const hum=d=>{const a=Math.abs(Math.round(d));if(a<31)return a+(a==1?' dia':' dias');let m=Math.floor(a/30.44),r=Math.round(a-m*30.44);if(r>=30){m++;r=0}const y=Math.floor(m/12),mm=m%12;return[y?y+(y>1?' anos':' ano'):'',mm?mm+(mm>1?' meses':' mês'):'',(!y&&r>0)?r+(r>1?' dias':' dia'):''].filter(Boolean).join(' e ')};
 const col=p=>`hsl(${Math.round(120*(1-Math.min(1,Math.max(0,(p-.5)/.5))))} 72% 42%)`;
 function prox(){const km=+$('kmA').value||0,G={},hj=new Date(),it=[],sem=[];
@@ -90,11 +93,11 @@ function prox(){const km=+$('kmA').value||0,G={},hj=new Date(),it=[],sem=[];
   if(v.m&&r.d){const a=new Date(r.d+'T12:00'),n=new Date(a);n.setMonth(n.getMonth()+v.m);const dd=Math.round((n-hj)/864e5);D.push({p:Math.max(0,(hj-a)/(n-a)),ic:'📅',t:dd<0?`vencida há ${hum(-dd)}`:`faltam ${hum(dd)}`,s:`até ${fd(iso(n))}`})}
   if(!D.length){sem.push(c);return}
   const top=D.reduce((a,b)=>b.p>a.p?b:a);it.push({c,r,D,top,p:top.p})});
- it.sort((a,b)=>b.p-a.p);
+ it.sort((a,b)=>b.p-a.p);const pf=$('pf').value,sh=it.filter(x=>pf==='2'?x.p>=1:pf==='1'?x.p>=.85:true);PV={sh,sem};
  const late=it.filter(x=>x.p>=1).length,near=it.filter(x=>x.p>=.85&&x.p<1).length;
- $('t2').textContent='Próximas'+(late+near?` (${late+near})`:'');
+ $('t2').textContent='⏰ Próximas'+(late+near?` (${late+near})`:'');
  $('tp').innerHTML=`<div class="sm">${late||near?[late?`🔴 ${late} vencida${late>1?'s':''}`:'',near?`🟠 ${near} perto de vencer`:''].filter(Boolean).join(' · '):'✅ Nada urgente por enquanto'}</div>`+
-  it.map(({c,r,D,top,p})=>`<div class="pc ${p>=1?'late hot':p>=.85?'hot':''}" style="--k:${col(p)}"><div class="ph"><b>${c}</b><span class="bd">${p>=1?'🔴':p>=.85?'🟠':p>=.7?'🟡':'🟢'} ${top.t}</span></div><small class="m">Último: ${e(r.s)} · ${fd(r.d)} · ${nk(r.km)} km</small><div class="bar"><i style="width:${Math.min(100,Math.round(p*100))}%"></i></div><div class="pl">${D.map(d=>`<span>${d.ic} ${d===top?`<b>${d.t}</b>`:d.t} <span class="m">· ${d.s}</span></span>`).join('')}</div></div>`).join('')+
+  (sh.length?'':'<p class="m">Nenhuma manutenção neste filtro.</p>')+sh.map(({c,r,D,top,p})=>`<div class="pc ${p>=1?'late hot':p>=.85?'hot':''}" style="--k:${col(p)}"><div class="ph"><b>${c}</b><span class="bd">${p>=1?'🔴':p>=.85?'🟠':p>=.7?'🟡':'🟢'} ${top.t}</span></div><small class="m">Último: ${e(r.s)} · ${fd(r.d)} · ${nk(r.km)} km</small><div class="bar"><i style="width:${Math.min(100,Math.round(p*100))}%"></i></div><div class="pl">${D.map(d=>`<span>${d.ic} ${d===top?`<b>${d.t}</b>`:d.t} <span class="m">· ${d.s}</span></span>`).join('')}</div></div>`).join('')+
   (sem.length?`<p class="m">Sem intervalo definido: ${sem.join(', ')}. Defina em <a onclick="tab(4)">Configurações</a>.</p>`:'')}
 function resumo(){const hj=new Date(),a=Math.max(0,(hj-new Date(C.dc+'T12:00'))/(365.25*864e5)),d=C.dep/100,val=C.compra*Math.pow(1-d,a),dp=C.compra-val;
  const man=R.reduce((s,r)=>s+(r.p||0)+(r.m||0),0);let ip=0;for(let i=0;i<Math.ceil(a);i++)ip+=C.compra*Math.pow(1-d,i)*C.ipva/100;
@@ -121,6 +124,49 @@ window.saveF=async()=>{const s=$('fs').value.trim();if(!s)return alert('Informe 
   await setDoc(doc(db,P()+'records',id),{d:$('fd').value,s,km:nv($('fk').value),l:$('fo').value.trim(),p:nv($('fp').value),m:nv($('fm').value),x:x===''?null:(isNaN(+x)?x:+x),n:$('fn').value.trim(),cat:$('ft').value,att});
   $('dg').close()}catch(err){alert(err.message)}};
 window.del=async id=>{if(!confirm('Excluir este registro e seus anexos?'))return;for(const f of R.find(r=>r.id===id).att||[])await deleteDoc(doc(db,P()+'files',f.id));await deleteDoc(doc(db,P()+'records',id))};
+
+const money=v=>v?brl(v):'';
+const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const par=async(a,f,n=20)=>{for(let i=0;i<a.length;i+=n)await Promise.all(a.slice(i,i+n).map(f))};
+function rel(titulo,sub,cab,lin,rod){const w=open('','_blank');if(!w)return alert('Permita pop-ups deste site para gerar o PDF.');
+ const th=cab.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join(''),tr=lin.map(l=>`<tr>${l.map((c,i)=>`<td class="${cab[i][1]||''}">${c}</td>`).join('')}</tr>`).join(''),tf=rod?`<tfoot><tr>${rod.map((c,i)=>`<td class="${cab[i][1]||''}">${c}</td>`).join('')}</tr></tfoot>`:'';
+ w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${e(titulo)} ${iso(new Date())}</title><style>body{font:12px Arial,sans-serif;margin:18px;color:#111}h1{font-size:19px;margin:0 0 4px}p{margin:2px 0;color:#444}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e8e8e8}.n{text-align:right;white-space:nowrap}tr{page-break-inside:avoid}tfoot td{font-weight:bold;background:#f3f3f3}.r{color:#b91c1c;font-weight:bold}.y{color:#b45309;font-weight:bold}.g{color:#15803d}button{padding:10px 16px;font-size:15px;margin-bottom:10px}@media print{button{display:none}}</style></head><body><button onclick="print()">🖨 Salvar como PDF / Imprimir</button><h1>${e(titulo)}</h1><p>Gerado em ${new Date().toLocaleDateString('pt-BR')} · KM atual: ${nk(+$('kmA').value||0)}</p><p>${e(sub)}</p><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody>${tf}</table></body></html>`);
+ w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(_){}},600)}
+window.pdfH=()=>{const L=LV;if(!L.length)return alert('Nenhum registro para o PDF.');
+ const f=[$('q').value&&`busca "${$('q').value}"`,$('fl').value&&`oficina: ${$('fl').value}`,$('fc').value&&`tipo: ${$('fc').value}`,$('d1').value&&`de ${fd($('d1').value)}`,$('d2').value&&`até ${fd($('d2').value)}`].filter(Boolean);
+ const pp=L.reduce((s,r)=>s+(r.p||0),0),mo=L.reduce((s,r)=>s+(r.m||0),0);
+ rel('Histórico de serviços do carro',f.length?'Filtros: '+f.join(' · '):'Todos os serviços',[['Data'],['Serviço'],['Tipo'],['KM','n'],['Oficina'],['Peças','n'],['Mão de obra','n'],['Total','n'],['Próx.']],
+  L.map(r=>[fd(r.d),e(r.s),e(catR(r)),r.km?nk(r.km):'',e(r.l),money(r.p),money(r.m),money((r.p||0)+(r.m||0)),typeof r.x==='number'?nk(r.x):e(r.x)]),[`${L.length} serviço(s)`,'','','','',brl(pp),brl(mo),brl(pp+mo),''])};
+window.pdfP=()=>{const sh=PV.sh;if(!sh.length)return alert('Nada para listar neste filtro.');
+ rel('Manutenções a vencer',{0:'Todas as manutenções',1:'Perto de vencer e vencidas',2:'Somente vencidas'}[$('pf').value],[['Manutenção'],['Último serviço'],['Situação'],['Previsão'],['Uso','n']],
+  sh.map(({c,r,D,p})=>[`<b>${e(c)}</b>`,`${e(r.s)}<br>${fd(r.d)} · ${nk(r.km)} km`,`<span class="${p>=1?'r':p>=.85?'y':'g'}">${D.map(d=>d.ic+' '+d.t).join('<br>')}</span>`,D.map(d=>d.s).join('<br>'),Math.round(p*100)+'%']))};
+const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)});
+const ser=d=>Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5)+25569;
+window.expX=async()=>{const A=[...R].sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999')||(a.km||0)-(b.km||0)),H=['Data','Serviço Realizado','Tipo','KM','Próxima Troca','Local','Valor Peças','Mão de Obra','Total','Observações'],nome='historico-carro-'+iso(new Date());
+ const row=(r,c)=>[r.d?(c?fd(r.d):ser(r.d)):'',r.s,catR(r),r.km??'',r.x??'',r.l||'',r.p??'',r.m??'',(r.p||r.m)?(r.p||0)+(r.m||0):'',r.n||''];
+ try{await lib();const ws=XLSX.utils.aoa_to_sheet([H,...A.map(r=>row(r))]);
+  Object.keys(ws).forEach(k=>{if(/^A\d+$/.test(k)&&ws[k].t==='n')ws[k].z='dd/mm/yyyy'});
+  ws['!cols']=[12,38,24,10,14,18,12,12,12,30].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Histórico');XLSX.writeFile(wb,nome+'.xlsx')}
+ catch(_){const q=v=>`"${String(v).replace(/"/g,'""')}"`;dl(new Blob(['\ufeff'+[H,...A.map(r=>row(r,1))].map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv'}),nome+'.csv');alert('Não consegui gerar o .xlsx agora, então baixei em CSV (abre normalmente no Excel).')}};
+function bkBanner(){const t=+localStorage.getItem('lastBackup')||0,d=t?Math.floor((Date.now()-t)/864e5):null,b=$('bk');
+ $('bkinfo').textContent=t?`Último backup: ${new Date(t).toLocaleDateString('pt-BR')} (${d} dia${d==1?'':'s'} atrás)`:'Nenhum backup feito neste aparelho ainda.';
+ b.hidden=!(R.length&&(d===null||d>=30));b.innerHTML=`💾 ${d===null?'Você ainda não fez backup.':`Faz ${d} dias desde o último backup.`} <a onclick="backup()">Fazer agora</a>`}
+window.dados=()=>{bkBanner();$('dd').showModal()};
+window.backup=async silent=>{try{const fs=await getDocs(collection(db,P()+'files'));
+ dl(new Blob([JSON.stringify({tipo:'historico-carro',versao:1,gerado:new Date().toISOString(),records:R,files:fs.docs.map(d=>({id:d.id,...d.data()})),config:C})],{type:'application/json'}),'backup-carro-'+iso(new Date())+'.json');
+ localStorage.setItem('lastBackup',Date.now());bkBanner();if(silent!==true)alert(`Backup baixado: ${R.length} registros e ${fs.size} anexos. Guarde o arquivo num lugar seguro (ex.: Google Drive).`)}catch(x){alert('Erro no backup: '+x.message);throw x}};
+async function restaurar(j){const inc=j.records||j.R,ids=new Set(inc.map(r=>r.id).filter(Boolean)),keep=R.filter(r=>(r.att||[]).length&&!ids.has(r.id)),kk=new Set(keep.map(r=>`${r.d}|${r.km}|${catR(r)}`));
+ await par(R.filter(r=>!keep.includes(r)&&!ids.has(r.id)),r=>deleteDoc(doc(db,P()+'records',r.id)));
+ for(const f of j.files||[])await setDoc(doc(db,P()+'files',f.id),{rid:f.rid,name:f.name,type:f.type,data:f.data});
+ await par(inc.filter(r=>r.id||!kk.has(`${r.d||''}|${r.km??null}|${catR(r)}`)),r=>setDoc(doc(db,P()+'records',r.id||doc(collection(db,P()+'records')).id),{d:r.d||'',s:r.s||'',km:r.km??null,l:r.l||'',p:r.p??null,m:r.m??null,x:r.x??null,n:r.n||'',cat:r.cat||'',att:r.att||[]}));
+ if(j.config)await setDoc(doc(db,P()+'config/main'),j.config,{merge:true})}
+$('fimp').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){return alert('Arquivo inválido.')}
+ const inc=j.records||j.R;if(!Array.isArray(inc))return alert('Esse arquivo não parece ser um backup ou uma planilha preparada para este app.');
+ if(!confirm(`Importar ${inc.length} registros${(j.files||[]).length?` e ${j.files.length} anexos`:''}?\n\nIsso SUBSTITUI os registros atuais (os que têm nota fiscal anexada são mantidos). Antes, vou baixar um backup do estado atual.`))return;
+ document.body.style.cursor='wait';
+ try{await backup(true);await restaurar(j);$('dd').close();alert(`Importação concluída: ${inc.length} registros.`)}catch(x){alert('Erro ao importar: '+x.message)}document.body.style.cursor=''};
+$('pf').oninput=prox;
 ['q','fl','fc','d1','d2'].forEach(i=>$(i).oninput=render);$('kmA').oninput=()=>{localStorage.setItem('kmA',$('kmA').value);prox();resumo()};
 </script>
 </body></html>
