@@ -27,15 +27,16 @@ dialog label{display:block;font-size:12px;color:var(--m);margin-top:8px}dialog i
 .tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs button{font-weight:700;font-size:15px;color:var(--tc);border:1px solid var(--tc);border-bottom:4px solid var(--tc);background:var(--c)}
 .tabs button.on{background:var(--tc);color:#fff;border-color:var(--tc)}#t1{--tc:#2563eb}#t2{--tc:#ea580c}#t3{--tc:#16a34a}#t4{--tc:#7c3aed}
 @media(prefers-color-scheme:dark){#t1{--tc:#60a5fa}#t2{--tc:#fb923c}#t3{--tc:#4ade80}#t4{--tc:#c084fc}.tabs button.on{color:#0b0f17}}
+#t5{--tc:#0891b2}@media(prefers-color-scheme:dark){#t5{--tc:#22d3ee}}
 </style></head><body><div id="lg" class="w" hidden style="max-width:360px"><h1>🚗 Histórico do Carro</h1><p class="m">Entre com seu e-mail e senha.</p><div class="f" style="grid-template-columns:1fr"><input id="em" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Senha (mín. 6)" autocomplete="current-password"><button class="p" id="bl">Entrar</button><button id="bc">Criar conta (1ª vez)</button></div><p id="lm" style="color:var(--r)"></p></div><div class="w" id="app" hidden>
-<div class="top"><h1>🚗 Histórico do Carro <small class="m" style="font-size:11px">v7</small></h1><div class="row" style="flex:0 0 auto;flex-wrap:wrap">
+<div class="top"><h1>🚗 Histórico do Carro <small class="m" style="font-size:11px">v8</small></h1><div class="row" style="flex:0 0 auto;flex-wrap:wrap">
 <label class="m">KM atual <input id="kmA" type="number" style="width:110px"></label>
 <button class="p" onclick="openF()">+ Novo serviço</button><button onclick="dados()">💾 Dados</button><button onclick="out()">Sair</button></div></div>
 <div id="bk" class="sm" hidden></div><div class="cards" id="cards"></div>
-<div class="tabs"><button id="t1" class="on" onclick="tab(1)">📋 Histórico</button><button id="t2" onclick="tab(2)">⏰ Próximas</button><button id="t3" onclick="tab(3)">💰 Custos</button><button id="t4" onclick="tab(4)">⚙️ Configurações</button></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">📋 Histórico</button><button id="t2" onclick="tab(2)">⏰ Próximas</button><button id="t5" onclick="tab(5)">⏱ Horas</button><button id="t3" onclick="tab(3)">💰 Custos</button><button id="t4" onclick="tab(4)">⚙️ Configurações</button></div>
 <div id="v1"><div class="f" style="margin-top:10px"><input id="q" placeholder="Buscar serviço..."><select id="fl"></select><select id="fc"></select><label class="m">De <input id="d1" type="date"></label><label class="m">Até <input id="d2" type="date"></label><button onclick="pdfH()">📄 Gerar PDF</button></div>
 <div class="tw"><table><thead><tr><th>Data</th><th>Serviço</th><th>KM</th><th>Local</th><th class="n">Peças</th><th class="n">M.O.</th><th class="n">Total</th><th>Próx.</th><th>Notas</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>
-<div id="v2" hidden><div class="f" style="margin-top:10px"><select id="pf"><option value="0">Mostrar todas</option><option value="1">Só perto de vencer e vencidas</option><option value="2">Só vencidas</option></select><button onclick="pdfP()">📄 Gerar PDF</button></div><p class="m">Do mais urgente para o menos urgente, a partir do último serviço de cada tipo e dos intervalos definidos em Configurações.</p><div id="tp"></div></div><div id="v3" hidden><div class="cards" id="rs" style="margin-top:10px"></div><p class="m">Estimativas: depreciação composta ao ano e IPVA sobre o valor depreciado, conforme os percentuais em Configurações.</p></div><div id="v4" hidden></div></div>
+<div id="v2" hidden><div class="f" style="margin-top:10px"><select id="pf"><option value="0">Mostrar todas</option><option value="1">Só perto de vencer e vencidas</option><option value="2">Só vencidas</option></select><button onclick="pdfP()">📄 Gerar PDF</button></div><p class="m">Do mais urgente para o menos urgente, a partir do último serviço de cada tipo e dos intervalos definidos em Configurações.</p><div id="tp"></div></div><div id="v3" hidden><div class="cards" id="rs" style="margin-top:10px"></div><p class="m">Estimativas: depreciação composta ao ano e IPVA sobre o valor depreciado, conforme os percentuais em Configurações.</p></div><div id="v4" hidden></div><div id="v5" hidden><div class="card" style="margin-top:10px"><b>Nova leitura do horímetro</b><div class="f" style="margin-top:8px"><label class="m">Leitura do painel (0 a 100 h)<input id="hv" type="number" step="0.1" min="0" max="100" inputmode="decimal"></label><label class="m">KM atual<input id="hk" type="number"></label><label class="m">Data<input id="hd" type="date"></label><label class="m">Voltas extras (opcional)<input id="hx" type="number" min="0" value="0"></label></div><label class="m" style="display:block;margin:4px 0 8px"><input id="ho" type="checkbox" style="width:auto"> Acabei de trocar o óleo (zera a contagem)</label><button class="p" onclick="salvaH()">Salvar leitura</button><p class="m" style="font-size:12px">O painel zera a cada 100 h. Registre uma leitura a cada abastecimento, ou pelo menos uma vez por mês, para o app não perder nenhuma volta. "Voltas extras": só use se o painel passou de 100 h mais de uma vez desde a última leitura.</p></div><div id="hs"></div><div id="hl"></div></div></div>
 <dialog id="dg"><form method="dialog" onsubmit="return false"><h3 id="dt" style="margin:0"></h3>
 <div class="row"><div><label>Data</label><input id="fd" type="date"></div><div><label>KM</label><input id="fk" type="number"></div></div>
 <label>Serviço</label><input id="fs"><label>Tipo de manutenção (define o intervalo e o alerta)</label><select id="ft"></select><label>Oficina / Local</label><input id="fo" list="lc">
@@ -56,7 +57,7 @@ const fd=d=>d?d.split('-').reverse().join('/'):'—',iso=d=>d.toISOString().slic
 const CATS=[['Óleo de caixa',/oleo de caixa/,60000,0],['Limpeza do sistema de arrefecimento',/limpeza.*(sistema|arrefec|radiador)|flush|desincrust/,0,24],['Bomba d\'água',/bomba.{0,6}agua/,0,36],['Válvula termostática',/termostat/,0,0],['Líquido de arrefecimento',/arrefec|radiador|aditivo/,40000,24],['Óleo do motor',/oleo/,8000,12],['Pastilhas / Discos',/pastilh|disco|sapata/,25000,0],['Velas',/vela/,80000,0],['Bicos / TBI',/bico/,80000,0],['Embreagem',/embreagem/,60000,0],['Pneus',/pneu/,60000,0],['Alinhamento / Balanceamento',/alin|balanc|cambag/,10000,0],['Correias',/correia/,40000,0],['Filtros',/filtro/,10000,0],['Fluido de freio',/fluido/,0,24],['Suspensão / Homocinética',/homocin|tulipa|amortec|articula|cubo/,0,0],['Ar condicionado',/ar cond/,0,12],['Bateria',/bateria/,0,36]];
 const catR=r=>r.cat||cat(r.s);
 const cat=s=>{s=(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const c of CATS)if(c[1].test(s))return c[0];return'Outros'};
-const DEF={compra:52409,dc:'2023-04-26',kmc:50000,dep:15,ipva:4};
+const DEF={compra:52409,dc:'2023-04-26',kmc:50000,dep:15,ipva:4,hOleo:250,h0:0};
 let U,db,R=[],C={...DEF,iv:{}},seeded=0,cur=null,fatt=[],gone=[];
 const P=()=>`users/${U.uid}/`,ivOf=c=>({km:CATS.find(x=>x[0]===c)[2],m:CATS.find(x=>x[0]===c)[3],...(C.iv[c]||{})});
 const sorted=a=>[...a].sort((x,y)=>(y.d||'').localeCompare(x.d||'')||(y.km||0)-(x.km||0));
@@ -64,13 +65,14 @@ if(!FB.apiKey||FB.apiKey==='COLE_AQUI'){$('lg').hidden=false;$('lm').textContent
 else{const app=initializeApp(FB),au=getAuth(app);db=getFirestore(app);
  const lg=f=>async()=>{try{await f(au,$('em').value,$('pw').value)}catch(x){$('lm').textContent=x.message}};
  $('bl').onclick=lg(signInWithEmailAndPassword);$('bc').onclick=lg(createUserWithEmailAndPassword);window.out=()=>signOut(au);
- onAuthStateChanged(au,u=>{U=u;$('lg').hidden=!!u;$('app').hidden=!u;if(u)start();else{un.forEach(f=>f());un=[];R=[]}})}
+ onAuthStateChanged(au,u=>{U=u;$('lg').hidden=!!u;$('app').hidden=!u;if(u)start();else{un.forEach(f=>f());un=[];R=[];HR=[]}})}
 window.imp=async()=>{try{await seed();alert('Importados '+SEED.length+' registros')}catch(x){alert('Erro ao importar: '+x.message)}};
-let LV=[],PV={sh:[],sem:[]},un=[];
+let LV=[],HR=[],PV={sh:[],sem:[]},un=[];
 async function seed(){const b=writeBatch(db);SEED.forEach(r=>{const{id,...o}=r;b.set(doc(db,P()+'records','r'+String(id).padStart(3,'0')),{...o,att:[]})});await b.commit()}
 async function start(){un.forEach(f=>f());un=[];
  try{const s=await getDocs(collection(db,P()+'records'));if(s.empty)await seed()}catch(x){alert('Erro ao importar a planilha: '+x.message)}
  un.push(onSnapshot(collection(db,P()+'records'),s=>{R=s.docs.map(d=>({...d.data(),id:d.id}));render()},x=>alert('Erro ao ler o banco: '+x.message)));
+ un.push(onSnapshot(collection(db,P()+'horas'),s=>{HR=s.docs.map(d=>({...d.data(),id:d.id}));render()},x=>alert('Erro ao ler as horas: '+x.message)));
  un.push(onSnapshot(doc(db,P()+'config/main'),s=>{C={...DEF,...(s.data()||{})};C.iv=(s.data()||{}).iv||{};cfgUI();render()},x=>alert('Erro ao ler configurações: '+x.message)))}
 function fill(sel,vals,all){const v=sel.value;sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option>${e(x)}</option>`).join('');sel.value=vals.includes(v)?v:''}
 function render(){const ls=[...new Set(R.map(r=>(r.l||'').trim()).filter(Boolean))].sort();
@@ -82,15 +84,16 @@ function render(){const ls=[...new Set(R.map(r=>(r.l||'').trim()).filter(Boolean
  LV=L;const Pc=L.reduce((s,r)=>s+(r.p||0),0),M=L.reduce((s,r)=>s+(r.m||0),0);
  $('cards').innerHTML=[['Registros',L.length],['Peças',brl(Pc)],['Mão de obra',brl(M)],['Total gasto',brl(Pc+M)]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
  $('tb').innerHTML=L.map(r=>`<tr><td>${fd(r.d)}</td><td class="s">${e(r.s)}<br><small class="m">${catR(r)}</small></td><td>${r.km?nk(r.km):'—'}</td><td>${e(r.l)}</td><td class="n">${r.p?brl(r.p):'—'}</td><td class="n">${r.m?brl(r.m):'—'}</td><td class="n">${(r.p||r.m)?brl((r.p||0)+(r.m||0)):'—'}</td><td>${typeof r.x==='number'?nk(r.x):e(r.x)}</td><td>${(r.att||[]).map(f=>`<a onclick="view('${f.id}')" title="${e(f.name)}">📎</a>`).join(' ')}${r.n?` <span title="${e(r.n)}">📝</span>`:''}</td><td><button class="x" onclick="openF('${r.id}')">✏️</button> <button class="x" onclick="del('${r.id}')">🗑</button></td></tr>`).join('')||`<tr><td colspan="10" class="m">Nenhum registro. ${R.length||!SEED.length?'':'<button class="p" onclick="imp()">Importar planilha agora</button>'}</td></tr>`;
- prox();resumo();bkBanner()}
+ prox();resumo();bkBanner();horasUI()}
 const hum=d=>{const a=Math.abs(Math.round(d));if(a<31)return a+(a==1?' dia':' dias');let m=Math.floor(a/30.44),r=Math.round(a-m*30.44);if(r>=30){m++;r=0}const y=Math.floor(m/12),mm=m%12;return[y?y+(y>1?' anos':' ano'):'',mm?mm+(mm>1?' meses':' mês'):'',(!y&&r>0)?r+(r>1?' dias':' dia'):''].filter(Boolean).join(' e ')};
 const col=p=>`hsl(${Math.round(120*(1-Math.min(1,Math.max(0,(p-.5)/.5))))} 72% 42%)`;
-function prox(){const km=+$('kmA').value||0,G={},hj=new Date(),it=[],sem=[];
+function prox(){const km=+$('kmA').value||0,G={},hj=new Date(),it=[],sem=[],HS=hStat();
  sorted(R).forEach(r=>{const c=catR(r);if(c!=='Outros'&&r.km&&(!G[c]||r.km>G[c].km))G[c]=r});
  Object.entries(G).forEach(([c,r])=>{const v=ivOf(c),D=[];
   const nkm=v.km?r.km+v.km:(typeof r.x==='number'&&r.x>r.km?r.x:null);
   if(nkm!==null){const dk=nkm-km;D.push({p:Math.max(0,(km-r.km)/(nkm-r.km)),ic:'🛣',t:dk<0?`vencida há ${nk(-dk)} km`:`faltam ${nk(dk)} km`,s:`próxima aos ${nk(nkm)} km`})}
   if(v.m&&r.d){const a=new Date(r.d+'T12:00'),n=new Date(a);n.setMonth(n.getMonth()+v.m);const dd=Math.round((n-hj)/864e5);D.push({p:Math.max(0,(hj-a)/(n-a)),ic:'📅',t:dd<0?`vencida há ${hum(-dd)}`:`faltam ${hum(dd)}`,s:`até ${fd(iso(n))}`})}
+  if(c==='Óleo do motor'&&HS&&C.hOleo>0){const l=C.hOleo-HS.since;D.push({p:Math.max(0,HS.since/C.hOleo),ic:'⏱',t:l<=0?`vencida há ${nf(-l)} h`:`faltam ${nf(l)} h`,s:`limite ${nf(C.hOleo)} h (rodou ${nf(HS.since)} h)${r.d&&HS.ref.d&&r.d>HS.ref.d?' · ⚠ há troca de óleo registrada depois da referência: marque "troquei o óleo" numa leitura nova':''}`})}
   if(!D.length){sem.push(c);return}
   const top=D.reduce((a,b)=>b.p>a.p?b:a);it.push({c,r,D,top,p:top.p})});
  it.sort((a,b)=>b.p-a.p);const pf=$('pf').value,sh=it.filter(x=>pf==='2'?x.p>=1:pf==='1'?x.p>=.85:true);PV={sh,sem};
@@ -105,10 +108,10 @@ function resumo(){const hj=new Date(),a=Math.max(0,(hj-new Date(C.dc+'T12:00'))/
  $('rs').innerHTML=[['Valor estimado hoje',brl(val),`${a.toFixed(1)} anos de uso`],['Depreciação acumulada',brl(dp),`${C.dep}% ao ano`],['Manutenção (histórico)',brl(man),''],['IPVA acumulado (est.)',brl(ip),`${C.ipva}% ao ano · ${brl(val*C.ipva/100)} no ano atual`],['Custo total de ter o carro',brl(tot),'depreciação + manutenção + IPVA'],['Custo por km',kr>0?brl(tot/kr):'—',`${nk(Math.max(kr,0))} km rodados`],['Custo por mês',a>0?brl(tot/(a*12)):'—','']].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}
 function cfgUI(){const i=(k,v,t='number')=>`<input data-k="${k}" type="${t}" step="any" value="${v}">`;
  $('v4').innerHTML=`<h3>Intervalos de manutenção</h3><p class="m">Troca a cada X km e/ou X meses (0 = não usar). Para tempo, use meses: 12 = 1 ano, 24 = 2 anos. A aba "Próximas" calcula a partir do último serviço de cada tipo.</p><div class="tw"><table style="min-width:420px"><thead><tr><th>Tipo</th><th>A cada (km)</th><th>A cada (meses)</th></tr></thead><tbody>${CATS.map(c=>{const v=ivOf(c[0]);return`<tr><td>${c[0]}</td><td>${i('iv|'+c[0]+'|km',v.km)}</td><td>${i('iv|'+c[0]+'|m',v.m)}</td></tr>`}).join('')}</tbody></table></div>
- <h3>Veículo, depreciação e IPVA</h3><div class="f"><label class="m">Valor de compra / Fipe (R$)${i('compra',C.compra)}</label><label class="m">Data da compra${i('dc',C.dc,'date')}</label><label class="m">KM na compra${i('kmc',C.kmc)}</label><label class="m">Depreciação (% ao ano)${i('dep',C.dep)}</label><label class="m">IPVA (% ao ano)${i('ipva',C.ipva)}</label></div>`}
+ <h3>Veículo, depreciação e IPVA</h3><div class="f"><label class="m">Valor de compra / Fipe (R$)${i('compra',C.compra)}</label><label class="m">Data da compra${i('dc',C.dc,'date')}</label><label class="m">KM na compra${i('kmc',C.kmc)}</label><label class="m">Depreciação (% ao ano)${i('dep',C.dep)}</label><label class="m">IPVA (% ao ano)${i('ipva',C.ipva)}</label><label class="m">Troca de óleo por horas de motor (h)${i('hOleo',C.hOleo)}</label><label class="m">Horas já rodadas desde a última troca de óleo (ao começar a usar)${i('h0',C.h0)}</label></div>`}
 $('v4').onchange=async ev=>{const t=ev.target,k=t.dataset.k;if(!k)return;const v=t.type==='date'?t.value:+t.value||0,[a,b,c]=k.split('|');
  await setDoc(doc(db,P()+'config/main'),a==='iv'?{iv:{[b]:{[c]:v}}}:{[a]:v},{merge:true})};
-window.tab=n=>{for(let i=1;i<=4;i++){$('v'+i).hidden=i!=n;$('t'+i).className=i==n?'on':''}};
+window.tab=n=>{for(let i=1;i<=5;i++){$('v'+i).hidden=i!=n;$('t'+i).className=i==n?'on':''}};
 window.openF=id=>{cur=id||null;gone=[];const r=R.find(x=>x.id===id)||{};fatt=[...(r.att||[])];$('dt').textContent=id?'Editar serviço':'Novo serviço';
  $('fd').value=r.d??iso(new Date());$('fk').value=r.km??'';$('fs').value=r.s||'';$('fo').value=r.l||'';$('fp').value=r.p??'';$('fm').value=r.m??'';$('fx').value=r.x??'';$('fn').value=r.n||'';$('ff').value='';$('ft').innerHTML='<option value="">Automático (pelo nome do serviço)</option>'+[...CATS.map(c=>c[0]),'Outros'].map(x=>`<option>${e(x)}</option>`).join('');$('ft').value=r.cat||'';atl();$('dg').showModal()};
 function atl(){$('fa').innerHTML=fatt.filter(f=>!gone.includes(f.id)).map(f=>`<div>📎 <a onclick="view('${f.id}')">${e(f.name)}</a> <button class="x" onclick="rm('${f.id}')">✕</button></div>`).join('')}
@@ -125,6 +128,25 @@ window.saveF=async()=>{const s=$('fs').value.trim();if(!s)return alert('Informe 
   $('dg').close()}catch(err){alert(err.message)}};
 window.del=async id=>{if(!confirm('Excluir este registro e seus anexos?'))return;for(const f of R.find(r=>r.id===id).att||[])await deleteDoc(doc(db,P()+'files',f.id));await deleteDoc(doc(db,P()+'records',id))};
 
+const nf=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1});
+function hStat(){if(!HR.length)return null;
+ const L=[...HR].sort((a,b)=>(a.d||'').localeCompare(b.d||'')||(a.t||0)-(b.t||0));let acc=0,pv=null;
+ L.forEach(r=>{const v=(+r.v||0)%100;if(pv===null)acc=v;else{let d=v-pv;if(d<0)d+=100;acc+=d+100*(+r.x||0)}pv=v;r.acc=acc});
+ const last=L[L.length-1],fl=L.filter(r=>r.oleo),ref=fl.length?fl[fl.length-1]:L[0],base=fl.length?0:(+C.h0||0);
+ return{L,last,ref,flag:!!fl.length,since:base+(last.acc-ref.acc)}}
+function horasUI(){if(!$('hd').value)$('hd').value=iso(new Date());if(!$('hk').value)$('hk').value=$('kmA').value;
+ const S=hStat(),H=+C.hOleo||0;
+ if(!S){$('hs').innerHTML='<p class="m">Nenhuma leitura ainda. Informe a leitura atual do painel acima. Se acabou de trocar o óleo, marque a caixa; se não, informe em Configurações quantas horas já rodou desde a última troca.</p>';$('hl').innerHTML='';return}
+ const p=H?S.since/H:0,left=H-S.since,kk=S.L.filter(r=>r.km!=null);let avg=0;
+ if(kk.length>1){const a=kk[0],b=kk[kk.length-1],dh=b.acc-a.acc,dk=b.km-a.km;if(dh>=10&&dk>0)avg=dk/dh}
+ $('hs').innerHTML=`<div class="pc ${p>=1?'late hot':p>=.85?'hot':''}" style="--k:${col(p)}"><div class="ph"><b>⏱ Óleo do motor (por horas)</b><span class="bd">${p>=1?'🔴':p>=.85?'🟠':p>=.7?'🟡':'🟢'} ${H?(left<=0?`vencida há ${nf(-left)} h`:`faltam ${nf(left)} h`):'sem limite definido'}</span></div><small class="m">${nf(S.since)} h de motor desde ${S.flag?'a troca de '+fd(S.ref.d):'o início da contagem'} · limite ${nf(H)} h · acumulado total ${nf(S.last.acc)} h</small><div class="bar"><i style="width:${Math.min(100,Math.round(p*100))}%"></i></div><div class="pl">${avg?`<span>🚗 Sua média: ${nf(avg)} km/h → ${nf(H)} h equivalem a cerca de ${nk(avg*H)} km</span>`:'<span class="m">Registre também o KM nas leituras para eu calcular quantos km equivalem às suas horas.</span>'}</div></div>`;
+ $('hl').innerHTML=`<div class="tw" style="margin-top:8px"><table style="min-width:420px"><thead><tr><th>Data</th><th>Painel</th><th>Acumulado</th><th>KM</th><th></th></tr></thead><tbody>${[...S.L].reverse().slice(0,20).map(r=>`<tr><td>${fd(r.d)}</td><td>${nf(r.v)} h${r.x?` (+${r.x} volta${r.x>1?'s':''})`:''}</td><td>${nf(r.acc)} h</td><td>${r.km!=null?nk(r.km):'—'}${r.oleo?' · 🛢 troca':''}</td><td><button class="x" onclick="delH('${r.id}')">🗑</button></td></tr>`).join('')}</tbody></table></div>`}
+window.salvaH=async()=>{const v=parseFloat($('hv').value);if(isNaN(v)||v<0||v>100)return alert('Informe a leitura do painel, entre 0 e 100.');
+ const rec={d:$('hd').value||iso(new Date()),v,km:$('hk').value===''?null:+$('hk').value,oleo:$('ho').checked,x:Math.max(0,parseInt($('hx').value)||0),t:Date.now()},S=hStat();
+ if(S&&!rec.x){const dias=(new Date(rec.d)-new Date(S.last.d))/864e5,dk=rec.km!=null&&S.last.km!=null?rec.km-S.last.km:0;
+  if((dias>45||dk>3500)&&!confirm(`Faz ${Math.round(dias)} dias${dk?` e ${nk(dk)} km`:''} desde a última leitura. Se o painel passou de 100 h mais de uma vez nesse período, informe as voltas extras. Salvar assim mesmo?`))return}
+ try{await setDoc(doc(db,P()+'horas',doc(collection(db,P()+'horas')).id),rec);$('hv').value='';$('ho').checked=false;$('hx').value='0'}catch(x){alert('Erro ao salvar: '+x.message)}};
+window.delH=async id=>{if(confirm('Excluir esta leitura?'))await deleteDoc(doc(db,P()+'horas',id))};
 const money=v=>v?brl(v):'';
 const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 const par=async(a,f,n=20)=>{for(let i=0;i<a.length;i+=n)await Promise.all(a.slice(i,i+n).map(f))};
@@ -154,13 +176,14 @@ function bkBanner(){const t=+localStorage.getItem('lastBackup')||0,d=t?Math.floo
  b.hidden=!(R.length&&(d===null||d>=30));b.innerHTML=`💾 ${d===null?'Você ainda não fez backup.':`Faz ${d} dias desde o último backup.`} <a onclick="backup()">Fazer agora</a>`}
 window.dados=()=>{bkBanner();$('dd').showModal()};
 window.backup=async silent=>{try{const fs=await getDocs(collection(db,P()+'files'));
- dl(new Blob([JSON.stringify({tipo:'historico-carro',versao:1,gerado:new Date().toISOString(),records:R,files:fs.docs.map(d=>({id:d.id,...d.data()})),config:C})],{type:'application/json'}),'backup-carro-'+iso(new Date())+'.json');
+ dl(new Blob([JSON.stringify({tipo:'historico-carro',versao:1,gerado:new Date().toISOString(),records:R,horas:HR.map(({acc,...h})=>h),files:fs.docs.map(d=>({id:d.id,...d.data()})),config:C})],{type:'application/json'}),'backup-carro-'+iso(new Date())+'.json');
  localStorage.setItem('lastBackup',Date.now());bkBanner();if(silent!==true)alert(`Backup baixado: ${R.length} registros e ${fs.size} anexos. Guarde o arquivo num lugar seguro (ex.: Google Drive).`)}catch(x){alert('Erro no backup: '+x.message);throw x}};
 async function restaurar(j){const inc=j.records||j.R,ids=new Set(inc.map(r=>r.id).filter(Boolean)),keep=R.filter(r=>(r.att||[]).length&&!ids.has(r.id)),kk=new Set(keep.map(r=>`${r.d}|${r.km}|${catR(r)}`));
  await par(R.filter(r=>!keep.includes(r)&&!ids.has(r.id)),r=>deleteDoc(doc(db,P()+'records',r.id)));
  for(const f of j.files||[])await setDoc(doc(db,P()+'files',f.id),{rid:f.rid,name:f.name,type:f.type,data:f.data});
  await par(inc.filter(r=>r.id||!kk.has(`${r.d||''}|${r.km??null}|${catR(r)}`)),r=>setDoc(doc(db,P()+'records',r.id||doc(collection(db,P()+'records')).id),{d:r.d||'',s:r.s||'',km:r.km??null,l:r.l||'',p:r.p??null,m:r.m??null,x:r.x??null,n:r.n||'',cat:r.cat||'',att:r.att||[]}));
- if(j.config)await setDoc(doc(db,P()+'config/main'),j.config,{merge:true})}
+ if(j.config)await setDoc(doc(db,P()+'config/main'),j.config,{merge:true});
+ if(Array.isArray(j.horas)){const hi=new Set(j.horas.map(h=>h.id));await par(HR.filter(h=>!hi.has(h.id)),h=>deleteDoc(doc(db,P()+'horas',h.id)));await par(j.horas,h=>{const{id,...o}=h;return setDoc(doc(db,P()+'horas',id||doc(collection(db,P()+'horas')).id),o)})}}
 $('fimp').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){return alert('Arquivo inválido.')}
  const inc=j.records||j.R;if(!Array.isArray(inc))return alert('Esse arquivo não parece ser um backup ou uma planilha preparada para este app.');
  if(!confirm(`Importar ${inc.length} registros${(j.files||[]).length?` e ${j.files.length} anexos`:''}?\n\nIsso SUBSTITUI os registros atuais (os que têm nota fiscal anexada são mantidos). Antes, vou baixar um backup do estado atual.`))return;
